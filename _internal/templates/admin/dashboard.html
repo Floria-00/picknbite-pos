@@ -1,0 +1,223 @@
+{% extends "layouts/base_admin.html" %}
+
+{% block title %}
+Admin Dashboard
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+    <!-- ================= HEADER ================= -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">
+                <i class="fa-solid fa-gauge-high text-warning"></i>
+                Admin Dashboard
+            </h2>
+            <p class="text-muted mb-0">
+                Welcome back, <strong>{{ current_user.fullname }}</strong>
+            </p>
+        </div>
+
+        <div class="text-end">
+            <p class="text-muted mb-2">
+                <i class="fa-solid fa-calendar"></i>
+                {{ current_date if current_date else "Today" }}
+            </p>
+            <a href="{{ url_for('admin.add_product') }}" class="btn btn-warning">
+                <i class="fa-solid fa-plus me-1"></i>
+                Add Product
+            </a>
+        </div>
+    </div>
+
+    <!-- ================= STATISTICS ================= -->
+    <div class="row g-4 mb-4">
+
+        <!-- Total Products -->
+        <div class="col-lg-3 col-md-6">
+            <div class="card shadow border-0 bg-warning h-100">
+                <div class="card-body d-flex flex-column justify-content-between text-dark">
+                    <div>
+                        <h6 class="text-uppercase fw-semibold opacity-75">Total Products</h6>
+                        <h2 class="fw-bold mb-0">{{ total_products }}</h2>
+                    </div>
+                    <div class="text-end mt-2">
+                        <i class="fa-solid fa-box fa-2x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Total Orders -->
+        <div class="col-lg-3 col-md-6">
+            <div class="card shadow border-0 bg-primary text-white h-100">
+                <div class="card-body d-flex flex-column justify-content-between">
+                    <div>
+                        <h6 class="text-uppercase fw-semibold opacity-75">Total Orders</h6>
+                        <h2 class="fw-bold mb-0">{{ total_orders }}</h2>
+                    </div>
+                    <div class="text-end mt-2">
+                        <i class="fa-solid fa-cart-shopping fa-2x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cashiers -->
+        <div class="col-lg-3 col-md-6">
+            <div class="card shadow border-0 bg-success text-white h-100">
+                <div class="card-body d-flex flex-column justify-content-between">
+                    <div>
+                        <h6 class="text-uppercase fw-semibold opacity-75">Cashiers</h6>
+                        <h2 class="fw-bold mb-0">{{ total_cashiers }}</h2>
+                    </div>
+                    <div class="text-end mt-2">
+                        <i class="fa-solid fa-users fa-2x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Today's Sales -->
+        <div class="col-lg-3 col-md-6">
+            <div class="card shadow border-0 bg-danger text-white h-100">
+                <div class="card-body d-flex flex-column justify-content-between">
+                    <div>
+                        <h6 class="text-uppercase fw-semibold opacity-75">Today's Sales</h6>
+                        <h2 class="fw-bold mb-0">{{ today_sales|currency }}</h2>
+                    </div>
+                    <div class="text-end mt-2">
+                        <i class="fa-solid fa-peso-sign fa-2x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ================= QUICK ACTIONS ================= -->
+    <div class="card shadow border-0 mt-4">
+        <div class="card-header bg-white py-3">
+            <h5 class="mb-0">
+                <i class="fa-solid fa-bolt text-warning me-2"></i>
+                Quick Actions
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <a href="{{ url_for('admin.add_product') }}" class="btn btn-success w-100 py-3">
+                        <i class="fa-solid fa-plus fa-lg mb-2"></i><br>
+                        Add Product
+                    </a>
+                </div>
+                <div class="col-md-3">
+                    <a href="{{ url_for('admin.products') }}" class="btn btn-primary w-100 py-3">
+                        <i class="fa-solid fa-box fa-lg mb-2"></i><br>
+                        Products
+                    </a>
+                </div>
+                <div class="col-md-3">
+                    <a href="{{ url_for('admin.reports') }}" class="btn btn-warning w-100 py-3">
+                        <i class="fa-solid fa-chart-line fa-lg mb-2"></i><br>
+                        Reports
+                    </a>
+                </div>
+                <div class="col-md-3">
+                    <a href="{{ url_for('admin.cashiers') }}" class="btn btn-secondary w-100 py-3">
+                        <i class="fa-solid fa-users fa-lg mb-2"></i><br>
+                        Cashiers
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= LOWER CONTENT ================= -->
+    <div class="row mt-4 g-4">
+        <!-- RECENT ORDERS -->
+        <div class="col-lg-7">
+            <div class="card shadow border-0 h-100">
+                <div class="card-header bg-white py-3">
+                    <h5 class="mb-0">
+                        <i class="fa-solid fa-clock-rotate-left text-primary me-2"></i>
+                        Recent Orders
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Order ID</th>
+                                    <th>Cashier</th>
+                                    <th>Total</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for order in recent_orders %}
+                                <tr>
+                                    <td><strong>#{{ order.id }}</strong></td>
+                                    <td>
+                                        <strong>{{ order.cashier.fullname if order.cashier else "Unknown" }}</strong>
+                                    </td>
+                                    <td>{{ order.total|currency }}</td>
+                                    <td>
+                                        <span class="badge bg-success">
+                                            {{ order.status }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted py-4">
+                                        No recent orders yet.
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- INVENTORY ALERT -->
+        <div class="col-lg-5">
+            <div class="card shadow border-0 h-100">
+                <div class="card-header bg-white py-3">
+                    <h5 class="mb-0">
+                        <i class="fa-solid fa-triangle-exclamation text-danger me-2"></i>
+                        Inventory Alert
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if low_stock_products %}
+                        <div class="alert alert-danger mb-3">
+                            <i class="fa-solid fa-triangle-exclamation me-1"></i>
+                            Low stock products detected.
+                        </div>
+                        <ul class="list-group">
+                            {% for product in low_stock_products %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <span>{{ product.name }}</span>
+                                <span class="badge bg-danger rounded-pill">
+                                    {{ product.stock }} left
+                                </span>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <div class="alert alert-success d-flex align-items-center mb-0">
+                            <i class="fa-solid fa-circle-check me-2 fs-5"></i>
+                            <div>All products have sufficient stock.</div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

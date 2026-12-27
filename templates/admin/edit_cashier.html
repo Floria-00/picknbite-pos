@@ -1,0 +1,280 @@
+{% extends "layouts/base_admin.html" %}
+
+{% block title %}
+Edit Cashier
+{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+```
+<div class="card shadow border-0">
+
+    <div class="card-header bg-warning">
+
+        <h3 class="mb-0">
+            <i class="fa-solid fa-user-pen"></i>
+            Edit Cashier
+        </h3>
+
+    </div>
+
+    <div class="card-body">
+
+        <form method="POST" autocomplete="off">
+
+            <!-- Full Name -->
+            <div class="mb-3">
+
+                <label class="form-label">
+                    Full Name
+                </label>
+
+                <input
+                    type="text"
+                    name="fullname"
+                    class="form-control"
+                    value="{{ cashier.fullname }}"
+                    required>
+
+            </div>
+
+            <!-- Username -->
+            <div class="mb-3">
+
+                <label class="form-label">
+                    Username
+                </label>
+
+                <input
+                    type="text"
+                    name="username"
+                    class="form-control"
+                    value="{{ cashier.username }}"
+                    required>
+
+            </div>
+
+            <!-- New Password -->
+            <div class="mb-3">
+
+                <label class="form-label">
+                    New Password
+                </label>
+
+                <div class="input-group">
+
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        class="form-control"
+                        minlength="6"
+                        placeholder="Leave blank to keep current password"
+                        value=""
+                        autocomplete="new-password">
+
+                    <button
+                        class="btn btn-outline-secondary"
+                        type="button"
+                        id="togglePassword">
+
+                        <i class="fa-solid fa-eye"></i>
+
+                    </button>
+
+                </div>
+
+            </div>
+
+            <!-- Confirm New Password -->
+            <div class="mb-3">
+
+                <label class="form-label">
+                    Confirm New Password
+                </label>
+
+                <div class="input-group">
+
+                    <input
+                        type="password"
+                        id="confirmPassword"
+                        name="confirm_password"
+                        class="form-control"
+                        minlength="6"
+                        placeholder="Confirm new password"
+                        value=""
+                        autocomplete="new-password">
+
+                    <button
+                        class="btn btn-outline-secondary"
+                        type="button"
+                        id="toggleConfirmPassword">
+
+                        <i class="fa-solid fa-eye"></i>
+
+                    </button>
+
+                </div>
+
+            </div>
+
+            <!-- Status -->
+            <div class="mb-3">
+
+                <label class="form-label">
+                    Status
+                </label>
+
+                <select
+                    name="status"
+                    class="form-select">
+
+                    <option
+                        value="1"
+                        {% if cashier.status %}selected{% endif %}>
+                        Active
+                    </option>
+
+                    <option
+                        value="0"
+                        {% if not cashier.status %}selected{% endif %}>
+                        Inactive
+                    </option>
+
+                </select>
+
+            </div>
+
+            <hr>
+
+            <!-- Buttons -->
+            <button
+                type="submit"
+                class="btn btn-warning">
+
+                <i class="fa-solid fa-floppy-disk"></i>
+                Update Cashier
+
+            </button>
+
+            <a
+                href="{{ url_for('admin.cashiers') }}"
+                class="btn btn-secondary">
+
+                Cancel
+
+            </a>
+
+        </form>
+
+    </div>
+
+</div>
+```
+
+</div>
+
+<script>
+
+    // ==========================================
+    // TOGGLE PASSWORD VISIBILITY
+    // ==========================================
+
+    function togglePasswordVisibility(inputId, buttonId) {
+
+        const input = document.getElementById(inputId);
+        const button = document.getElementById(buttonId);
+
+        if (!input || !button) {
+            return;
+        }
+
+        const icon = button.querySelector("i");
+
+        if (input.type === "password") {
+
+            input.type = "text";
+
+            icon.classList.remove("fa-eye");
+            icon.classList.add("fa-eye-slash");
+
+        } else {
+
+            input.type = "password";
+
+            icon.classList.remove("fa-eye-slash");
+            icon.classList.add("fa-eye");
+
+        }
+    }
+
+
+    // ==========================================
+    // NEW PASSWORD
+    // ==========================================
+
+    const togglePassword = document.getElementById("togglePassword");
+
+    if (togglePassword) {
+
+        togglePassword.addEventListener("click", function () {
+
+            togglePasswordVisibility(
+                "password",
+                "togglePassword"
+            );
+
+        });
+
+    }
+
+
+    // ==========================================
+    // CONFIRM PASSWORD
+    // ==========================================
+
+    const toggleConfirmPassword =
+        document.getElementById("toggleConfirmPassword");
+
+    if (toggleConfirmPassword) {
+
+        toggleConfirmPassword.addEventListener("click", function () {
+
+            togglePasswordVisibility(
+                "confirmPassword",
+                "toggleConfirmPassword"
+            );
+
+        });
+
+    }
+
+
+    // ==========================================
+    // CLEAR PASSWORD FIELDS ON PAGE LOAD
+    // Prevent browser autofill
+    // ==========================================
+
+    window.addEventListener("load", function () {
+
+        const password =
+            document.getElementById("password");
+
+        const confirmPassword =
+            document.getElementById("confirmPassword");
+
+        if (password) {
+            password.value = "";
+        }
+
+        if (confirmPassword) {
+            confirmPassword.value = "";
+        }
+
+    });
+
+</script>
+
+{% endblock %}

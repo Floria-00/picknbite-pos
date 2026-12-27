@@ -1,0 +1,346 @@
+{% extends "layouts/base_admin.html" %}
+
+{% block title %}
+Products
+{% endblock %}
+
+{% block header %}
+Product Management
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+    <!-- Statistics Section -->
+    <div class="row row-cols-1 row-cols-md-5 g-3 mb-4">
+        <!-- Total Products Filter Card -->
+        <div class="col">
+            <div class="card stats-card filter-card active-card shadow-sm h-100"
+                 id="card-all"
+                 data-filter="all"
+                 style="cursor:pointer; transition: all 0.2s ease;">
+                <div class="card-body">
+                    <h6 class="text-muted">Total Products</h6>
+                    <h2>{{ total_products }}</h2>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Available Filter Card -->
+        <div class="col">
+            <div class="card stats-card filter-card shadow-sm h-100"
+                 id="card-available"
+                 data-filter="available"
+                 style="cursor:pointer; transition: all 0.2s ease;">
+                <div class="card-body">
+                    <h6 class="text-muted">Available</h6>
+                    <h2 class="text-success">{{ available_products }}</h2>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Unavailable Filter Card -->
+        <div class="col">
+            <div class="card stats-card filter-card shadow-sm h-100"
+                 id="card-unavailable"
+                 data-filter="unavailable"
+                 style="cursor:pointer; transition: all 0.2s ease;">
+                <div class="card-body">
+                    <h6 class="text-muted">Unavailable</h6>
+                    <h2 class="text-danger">{{ unavailable_products }}</h2>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Low Stock Filter Card -->
+        <div class="col">
+            <div class="card stats-card filter-card shadow-sm h-100"
+                 id="card-lowstock"
+                 data-filter="lowstock"
+                 style="cursor:pointer; transition: all 0.2s ease;">
+                <div class="card-body">
+                    <h6 class="text-muted">Low Stock</h6>
+                    <h2 class="text-warning">{{ low_stock }}</h2>
+                </div>
+            </div>
+        </div>
+
+        <!-- Best Seller Display Card (Non-filtering) -->
+        <div class="col">
+            <div class="card shadow-sm h-100 border border-success">
+                <div class="card-body d-flex flex-column justify-content-center">
+                    <h6 class="text-muted">🏆 Best Seller</h6>
+                    {% if best_seller %}
+                        <div class="d-flex align-items-center">
+                            {% if best_seller.image and best_seller.image != 'no-image.png' %}
+                            <img src="{{ url_for('static', filename='uploads/' ~ best_seller.image) }}"
+                                 width="50"
+                                 height="50"
+                                 class="rounded me-3 border shadow-sm"
+                                 style="object-fit:cover;">
+                            {% endif %}
+                            <div class="text-truncate">
+                                <strong class="text-success d-block text-truncate" title="{{ best_seller.name }}">
+                                    {{ best_seller.name }}
+                                </strong>
+                                <small class="text-muted">
+                                    {{ best_seller.sold }} Sold
+                                </small>
+                            </div>
+                        </div>
+                    {% else %}
+                        <span class="text-muted small">No sales yet</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Products Card Table Block -->
+    <div class="card shadow border-0">
+        <div class="card-header bg-warning d-flex justify-content-between align-items-center">
+            <h4 class="mb-0">
+                <i class="fa-solid fa-burger me-2"></i>
+                Products
+            </h4>
+            <a href="{{ url_for('admin.add_product') }}" class="btn btn-dark">
+                <i class="fa-solid fa-plus"></i>
+                Add Product
+            </a>
+        </div>
+        
+        <div class="card-body">
+            <!-- Search & Filter Form -->
+            <form onsubmit="event.preventDefault();" id="productFilterForm" class="row g-2 mb-4">
+                <div class="col-md-5">
+                    <input id="searchInput"
+                           type="text"
+                           class="form-control"
+                           name="search"
+                           value="{{ keyword if keyword is not none else '' }}"
+                           placeholder="Search by name">
+                </div>
+                <div class="col-md-4">
+                    <select class="form-select" id="categoryFilter">
+                        <option value="">All Categories</option>
+                        {% for cat in categories %}
+                            {% set cat_string = cat[0]|string if cat is iterable and cat is not string else cat|string %}
+                            {% set clean_name = cat_string %}
+                            {% if cat_string.startswith('<Category ') %}
+                                {% set clean_name = cat_string.replace('<Category ', '').rstrip('>') %}
+                            {% endif %}
+                            <option value="{{ clean_name }}" {% if category == clean_name %}selected{% endif %}>
+                                {{ clean_name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3 d-grid">
+                    <button type="button" class="btn btn-warning" onclick="filterProducts()">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        Search
+                    </button>
+                </div>
+            </form>
+
+            <!-- Table Block -->
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-dark align-middle">
+                        <tr>
+                            <th width="50">#</th>
+                            <th width="90">Image</th>
+                            <th>Product</th>
+                            <th width="120">Price</th>
+                            <th width="120">Stock</th>
+                            <th width="120">Status</th>
+                            <th width="150">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="productTable">
+                    {% if products %}
+                        {% for product in products %}
+                            {% set prod_cat_string = product.category|string %}
+                            {% set clean_prod_cat = prod_cat_string %}
+                            {% if prod_cat_string.startswith('<Category ') %}
+                                {% set clean_prod_cat = prod_cat_string.replace('<Category ', '').rstrip('>') %}
+                            {% endif %}
+
+                        <tr data-category="{{ clean_prod_cat|lower|trim }}"
+                            data-name="{{ product.name|lower }}"
+                            data-status="{% if product.is_available %}available{% else %}unavailable{% endif %}"
+                            data-stock="{{ product.stock }}">
+                            
+                            <!-- 1. Row Index -->
+                            <td class="row-index">{{ loop.index }}</td>
+
+                            <!-- 2. Image -->
+                            <td>
+                                {% if product.image and product.image != 'no-image.png' %}
+                                <img src="{{ url_for('static', filename='uploads/' ~ product.image) }}"
+                                     width="60"
+                                     height="60"
+                                     class="rounded shadow-sm"
+                                     style="cursor:pointer; object-fit:cover;"
+                                     onclick="previewImage(this.src,'{{ product.name }}')">
+                                {% else %}
+                                <span class="text-muted small"><i class="fa-solid fa-image me-1"></i>No Image</span>
+                                {% endif %}
+                            </td>
+
+                            <!-- 3. Product Details -->
+                            <td>
+                                <strong>{{ product.name }}</strong>
+                                {% if product.description %}
+                                <br>
+                                <small class="text-muted">{{ product.description }}</small>
+                                {% endif %}
+                            </td>
+
+                            <!-- 4. Price -->
+                            <td>₱{{ "%.2f"|format(product.price) }}</td>
+
+                            <!-- 5. Stock Display -->
+                            <td>
+                                <span class="badge {% if product.stock <= 5 %}bg-warning text-dark{% else %}bg-secondary{% endif %} fs-6">
+                                    {{ product.stock }}
+                                </span>
+                            </td>
+
+                            <!-- 6. Status -->
+                            <td>
+                                {% if product.is_available %}
+                                <span class="badge bg-success">Available</span>
+                                {% else %}
+                                <span class="badge bg-danger">Unavailable</span>
+                                {% endif %}
+                            </td>
+
+                            <!-- 7. Actions -->
+                            <td>
+                                <a href="{{ url_for('admin.edit_product', id=product.id) }}"
+                                   class="btn btn-primary btn-sm">
+                                    <i class="fa-solid fa-pen"></i>
+                                </a>
+                                <a href="{{ url_for('admin.delete_product', id=product.id) }}"
+                                   class="btn btn-danger btn-sm"
+                                   onclick="return confirm('Delete this product?')">
+                                    <i class="fa-solid fa-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr class="no-products-row">
+                            <td colspan="7" class="text-center py-5">
+                                <i class="fa-solid fa-box-open fa-3x text-secondary mb-3"></i>
+                                <h5>No products found</h5>
+                                <p class="text-muted">Add your first product to begin.</p>
+                            </td>
+                        </tr>
+                    {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Image Preview Modal -->
+<div class="modal fade" id="imageModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 id="modalTitle" class="modal-title"></h5>
+                <button class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center">
+                <img id="modalImage" class="img-fluid rounded shadow-sm">
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block js %}
+<script>
+// Image preview modal handler
+function previewImage(src, name) {
+    document.getElementById("modalImage").src = src;
+    document.getElementById("modalTitle").innerHTML = name;
+    new bootstrap.Modal(document.getElementById("imageModal")).show();
+}
+
+// UI Filter engine management
+const searchInput = document.getElementById("searchInput");
+const categorySelect = document.getElementById("categoryFilter");
+const filterCards = document.querySelectorAll(".filter-card");
+let currentStatus = "all";
+
+function filterProducts() {
+    const search = searchInput.value.toLowerCase().trim();
+    const category = categorySelect.value.toLowerCase();
+    let visibleCount = 0;
+
+    document.querySelectorAll("#productTable tr").forEach(row => {
+        if (row.classList.contains("no-products-row")) return;
+
+        const productName = row.dataset.name || "";
+        const productCategory = row.dataset.category || "";
+        const status = row.dataset.status || "";
+        const stock = parseInt(row.dataset.stock) || 0;
+
+        let show = true;
+
+        if (search && !productName.includes(search)) {
+            show = false;
+        }
+
+        if (category !== "" && productCategory !== category) {
+            show = false;
+        }
+
+        if (currentStatus === "available" && status !== "available") {
+            show = false;
+        }
+        if (currentStatus === "unavailable" && status !== "unavailable") {
+            show = false;
+        }
+        if (currentStatus === "lowstock" && stock > 5) {
+            show = false;
+        }
+
+        row.style.display = show ? "" : "none";
+
+        if (show) {
+            visibleCount++;
+            const indexCell = row.querySelector(".row-index");
+            if (indexCell) {
+                indexCell.textContent = visibleCount;
+            }
+        }
+    });
+
+    const noProductsRow = document.querySelector(".no-products-row");
+    if (noProductsRow) {
+        noProductsRow.style.display = (visibleCount === 0) ? "" : "none";
+    }
+}
+
+searchInput.addEventListener("keyup", filterProducts);
+categorySelect.addEventListener("change", filterProducts);
+
+filterCards.forEach(card => {
+    card.addEventListener("click", function() {
+        currentStatus = this.dataset.filter;
+
+        filterCards.forEach(c => {
+            c.classList.remove("border-warning", "shadow", "active-card");
+        });
+        this.classList.add("border-warning", "shadow", "active-card");
+
+        filterProducts();
+    });
+});
+</script>
+{% endblock %}

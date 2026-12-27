@@ -1,0 +1,205 @@
+/* ==========================================
+   PICK'N BITE CAFE
+   Cashier Dashboard
+========================================== */
+
+body{
+    background:#f4f6f9;
+    font-family:Segoe UI,Tahoma,Geneva,Verdana,sans-serif;
+}
+
+/* ==========================================
+   Product Cards
+========================================== */
+
+.product-card{
+    border:none;
+    border-radius:15px;
+    transition:.25s;
+    overflow:hidden;
+    cursor:pointer;
+    box-shadow:0 3px 10px rgba(0,0,0,.08);
+}
+
+.product-card:hover{
+    transform:translateY(-5px);
+    box-shadow:0 8px 18px rgba(0,0,0,.15);
+}
+
+.product-card img{
+    height:170px;
+    width:100%;
+    object-fit:cover;
+}
+
+.product-card .card-body{
+    padding:15px;
+}
+
+.product-card h6{
+    font-weight:700;
+    margin-bottom:5px;
+}
+
+.product-price{
+    color:#198754;
+    font-weight:bold;
+    font-size:18px;
+}
+
+.stock-badge{
+    font-size:12px;
+}
+
+/* ==========================================
+   Cart Panel
+========================================== */
+
+.cart-card{
+    border:none;
+    border-radius:15px;
+    box-shadow:0 5px 15px rgba(0,0,0,.08);
+}
+
+.cart-header{
+    background:#ffc107;
+    color:#000;
+    font-weight:bold;
+}
+
+.cart-item{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:12px;
+    padding-bottom:10px;
+    border-bottom:1px solid #eee;
+}
+
+.cart-item-name{
+    font-weight:600;
+}
+
+.cart-total{
+    font-size:22px;
+    font-weight:bold;
+    color:#198754;
+}
+
+.cart-summary{
+    border-top:2px solid #ddd;
+    padding-top:15px;
+}
+
+/* ==========================================
+   Buttons
+========================================== */
+
+.btn-add{
+    background:#198754;
+    color:#fff;
+    border:none;
+    width:100%;
+    border-radius:10px;
+    font-weight:600;
+}
+
+.btn-add:hover{
+    background:#157347;
+    color:#fff;
+}
+
+.btn-checkout{
+    background:#ffc107;
+    border:none;
+    color:#000;
+    font-weight:bold;
+}
+
+.btn-checkout:hover{
+    background:#ffca2c;
+}
+
+/* ==========================================
+   Quantity Buttons
+========================================== */
+
+.qty-btn{
+    width:30px;
+    height:30px;
+    padding:0;
+    border-radius:50%;
+}
+
+/* ==========================================
+   Search Bar
+========================================== */
+
+.search-box{
+    border-radius:12px;
+}
+
+.category-select{
+    border-radius:12px;
+}
+
+/* ==========================================
+   Receipt Modal
+========================================== */
+
+.receipt{
+    font-size:14px;
+}
+
+.receipt hr{
+    margin:8px 0;
+}
+
+/* ==========================================
+   Toast
+========================================== */
+
+.toast{
+    border-radius:12px;
+}
+
+/* ==========================================
+   Scrollbars
+========================================== */
+
+::-webkit-scrollbar{
+    width:8px;
+}
+
+::-webkit-scrollbar-thumb{
+    background:#ffc107;
+    border-radius:10px;
+}
+
+::-webkit-scrollbar-track{
+    background:#eee;
+}
+
+/* ==========================================
+   Responsive
+========================================== */
+
+@media(max-width:992px){
+
+    .cart-card{
+        margin-top:20px;
+    }
+
+}
+
+@media(max-width:768px){
+
+    .product-card img{
+        height:140px;
+    }
+
+    .cart-total{
+        font-size:18px;
+    }
+
+}

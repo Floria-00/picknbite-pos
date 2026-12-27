@@ -1,0 +1,797 @@
+{% extends "layouts/base_admin.html" %}
+
+{% block title %}
+Admin Reports
+{% endblock %}
+
+
+{% block content %}
+
+<div class="reports-page">
+
+
+    <!-- =====================================================
+         REPORT HEADER
+    ====================================================== -->
+
+    <div class="d-flex justify-content-between align-items-center mb-4 no-print">
+
+        <div>
+
+            <h2 class="fw-bold mb-1">
+
+                <i class="fa-solid fa-chart-line text-warning"></i>
+
+                Sales Reports
+
+            </h2>
+
+            <p class="text-muted mb-0">
+
+                Monitor Cafe sales and transaction records.
+
+            </p>
+
+        </div>
+
+
+        <div>
+
+            <a href="{{ url_for('admin.dashboard') }}"
+               class="btn btn-secondary">
+
+                <i class="fa-solid fa-arrow-left"></i>
+
+                Dashboard
+
+            </a>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =====================================================
+         PRINT REPORT HEADER
+    ====================================================== -->
+
+    <div class="print-report-header">
+
+        <h1>
+            PICK'N BITE CAFE
+        </h1>
+
+        <h2>
+            SALES AND TRANSACTION REPORT
+        </h2>
+
+        <p>
+
+            <strong>
+                Report Period:
+            </strong>
+
+            {{ start_date.strftime("%B %d, %Y") }}
+
+            -
+
+            {{ end_date.strftime("%B %d, %Y") }}
+
+        </p>
+
+        <p>
+
+            Generated:
+
+            {{ generated_at.strftime("%B %d, %Y %I:%M %p") }}
+
+        </p>
+
+    </div>
+
+
+
+    <!-- =====================================================
+         REPORT PERIOD / CALENDAR
+    ====================================================== -->
+
+    <div class="card shadow border-0 mb-4 no-print">
+
+        <div class="card-body">
+
+            <h5 class="fw-bold mb-3">
+
+                <i class="fa-solid fa-calendar-days text-warning"></i>
+
+                Report Period
+
+            </h5>
+
+
+            <!-- QUICK REPORT BUTTONS -->
+
+            <div class="quick-report-buttons mb-4">
+
+                <a href="{{ url_for(
+                    'admin.reports',
+                    type='weekly'
+                ) }}"
+                   class="btn
+                   {% if report_type == 'weekly' %}
+                       btn-primary
+                   {% else %}
+                       btn-outline-primary
+                   {% endif %}">
+
+                    <i class="fa-solid fa-calendar-week"></i>
+
+                    Weekly
+
+                </a>
+
+
+                <a href="{{ url_for(
+                    'admin.reports',
+                    type='monthly'
+                ) }}"
+                   class="btn
+                   {% if report_type == 'monthly' %}
+                       btn-success
+                   {% else %}
+                       btn-outline-success
+                   {% endif %}">
+
+                    <i class="fa-solid fa-calendar-days"></i>
+
+                    Monthly
+
+                </a>
+
+
+                <a href="{{ url_for(
+                    'admin.reports',
+                    type='yearly'
+                ) }}"
+                   class="btn
+                   {% if report_type == 'yearly' %}
+                       btn-warning
+                   {% else %}
+                       btn-outline-warning
+                   {% endif %}">
+
+                    <i class="fa-solid fa-calendar"></i>
+
+                    Yearly
+
+                </a>
+
+            </div>
+
+
+
+            <!-- CUSTOM DATE RANGE -->
+
+            <form method="GET" action="{{ url_for('admin.reports') }}">
+
+                <input type="hidden" name="type" value="custom">
+
+                <div class="row g-3 align-items-end">
+
+                    <!-- STARTING DATE -->
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">
+                            Starting Date
+                        </label>
+
+                        <input
+                            type="date"
+                            name="start_date"
+                            class="form-control"
+                            value="{{ start_date }}"
+                            onchange="this.form.submit()"
+                        >
+                    </div>
+
+                    <!-- ENDING DATE -->
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">
+                            Ending Date
+                        </label>
+
+                        <input
+                            type="date"
+                            name="end_date"
+                            class="form-control"
+                            value="{{ end_date }}"
+                            onchange="this.form.submit()"
+                        >
+                    </div>
+
+                    <!-- PRINT -->
+                    <div class="col-md-4">
+                        <button
+                            type="button"
+                            class="btn btn-dark w-100"
+                            onclick="window.print()"
+                        >
+                            <i class="fa-solid fa-print"></i>
+                            Print
+                        </button>
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =====================================================
+         CURRENT REPORT PERIOD
+    ====================================================== -->
+
+    <div class="report-period-banner">
+
+        <div>
+
+            <small>
+                CURRENT REPORT
+            </small>
+
+            <h4 class="mb-0 fw-bold">
+
+                {{ start_date.strftime("%B %d, %Y") }}
+
+                -
+
+                {{ end_date.strftime("%B %d, %Y") }}
+
+            </h4>
+
+        </div>
+
+
+        <div class="report-type-badge">
+
+            {% if report_type == "weekly" %}
+
+                WEEKLY REPORT
+
+            {% elif report_type == "yearly" %}
+
+                YEARLY REPORT
+
+            {% elif report_type == "custom" %}
+
+                CUSTOM DATE REPORT
+
+            {% else %}
+
+                MONTHLY REPORT
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =====================================================
+         SUMMARY CARDS
+    ====================================================== -->
+
+    <div class="row g-4 mb-4">
+
+
+        <!-- TOTAL ORDERS -->
+
+        <div class="col-lg-4 col-md-6">
+
+            <div class="card border-0 shadow bg-primary text-white">
+
+                <div class="card-body">
+
+                    <div class="d-flex justify-content-between align-items-center">
+
+                        <div>
+
+                            <h6 class="mb-2">
+                                Total Orders
+                            </h6>
+
+                            <h2 class="fw-bold mb-0">
+
+                                {{ total_orders }}
+
+                            </h2>
+
+                        </div>
+
+                        <i class="fa-solid fa-receipt fa-3x"></i>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- TOTAL SALES -->
+
+        <div class="col-lg-4 col-md-6">
+
+            <div class="card border-0 shadow bg-success text-white">
+
+                <div class="card-body">
+
+                    <div class="d-flex justify-content-between align-items-center">
+
+                        <div>
+
+                            <h6 class="mb-2">
+                                Total Revenue
+                            </h6>
+
+                            <h2 class="fw-bold mb-0">
+
+                                {{ total_sales|currency }}
+
+                            </h2>
+
+                        </div>
+
+                        <i class="fa-solid fa-money-bill-wave fa-3x"></i>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- AVERAGE -->
+
+        <div class="col-lg-4 col-md-6">
+
+            <div class="card border-0 shadow bg-warning text-dark">
+
+                <div class="card-body">
+
+                    <div class="d-flex justify-content-between align-items-center">
+
+                        <div>
+
+                            <h6 class="mb-2">
+                                Average Order Value
+                            </h6>
+
+                            <h2 class="fw-bold mb-0">
+
+                                {{ average_order_value|currency }}
+
+                            </h2>
+
+                        </div>
+
+                        <i class="fa-solid fa-chart-simple fa-3x"></i>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =====================================================
+         TRANSACTIONS
+    ====================================================== -->
+
+    <div class="card shadow border-0 mb-4">
+
+        <div class="card-header bg-white py-3">
+
+            <div class="d-flex justify-content-between align-items-center">
+
+                <h5 class="mb-0 fw-bold">
+
+                    <i class="fa-solid fa-receipt"></i>
+
+                    Transaction Report
+
+                </h5>
+
+
+                <span class="text-muted">
+
+                    {{ total_orders }} transaction(s)
+
+                </span>
+
+            </div>
+
+        </div>
+
+
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle report-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>
+                                Order ID
+                            </th>
+
+                            <th>
+                                Date & Time
+                            </th>
+
+                            <th>
+                                Cashier
+                            </th>
+
+                            <th>
+                                Payment Method
+                            </th>
+
+                            <th class="text-end">
+                                Amount
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                    {% for order in transactions %}
+
+                        <tr>
+
+                            <td>
+
+                                <span class="badge bg-primary">
+
+                                    #{{ order.id }}
+
+                                </span>
+
+                            </td>
+
+
+                            <td>
+
+                                {{ order.created_at.strftime(
+                                    "%B %d, %Y %I:%M %p"
+                                ) }}
+
+                            </td>
+
+
+                            <td>
+
+                                {% if order.cashier %}
+
+                                    {{ order.cashier.username }}
+
+                                {% else %}
+
+                                    N/A
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <td>
+
+                                {% if order.payment_method %}
+
+                                    {{ order.payment_method }}
+
+                                {% else %}
+
+                                    N/A
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <td class="text-end fw-bold">
+
+                                {{ order.total|currency }}
+
+                            </td>
+
+                        </tr>
+
+
+                    {% else %}
+
+                        <tr>
+
+                            <td
+                                colspan="5"
+                                class="text-center text-muted py-5">
+
+                                <i class="fa-solid fa-folder-open fa-2x mb-2"></i>
+
+                                <br>
+
+                                No transactions found for this date range.
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                    </tbody>
+
+
+                    <!-- TOTAL -->
+
+                    <tfoot>
+
+                        <tr class="table-light">
+
+                            <td colspan="4"
+                                class="text-end fw-bold">
+
+                                TOTAL SALES
+
+                            </td>
+
+                            <td class="text-end fw-bold fs-5">
+
+                                {{ total_sales|currency }}
+
+                            </td>
+
+                        </tr>
+
+                    </tfoot>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =====================================================
+         LOWER REPORT SECTION
+    ====================================================== -->
+
+    <div class="row g-4">
+
+
+        <!-- PAYMENT SUMMARY -->
+
+        <div class="col-lg-6">
+
+            <div class="card shadow border-0">
+
+                <div class="card-header bg-white">
+
+                    <h5 class="mb-0 fw-bold">
+
+                        <i class="fa-solid fa-money-bill-wave text-success"></i>
+
+                        Payment Summary
+
+                    </h5>
+
+                </div>
+
+
+                <div class="card-body">
+
+                    <table class="table mb-0">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>
+                                    Payment Method
+                                </th>
+
+                                <th class="text-end">
+                                    Total
+                                </th>
+
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody>
+
+                        {% for method, amount in payment_summary.items() %}
+
+                            <tr>
+
+                                <td>
+
+                                    {{ method }}
+
+                                </td>
+
+                                <td class="text-end fw-bold">
+
+                                    {{ amount|currency }}
+
+                                </td>
+
+                            </tr>
+
+                        {% else %}
+
+                            <tr>
+
+                                <td colspan="2"
+                                    class="text-center text-muted">
+
+                                    No payment records.
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- BEST SELLING PRODUCTS -->
+
+        <div class="col-lg-6">
+
+            <div class="card shadow border-0">
+
+                <div class="card-header bg-white">
+
+                    <h5 class="mb-0 fw-bold">
+
+                        <i class="fa-solid fa-star text-warning"></i>
+
+                        Best Selling Products
+
+                    </h5>
+
+                </div>
+
+
+                <div class="card-body">
+
+                    <table class="table mb-0">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>
+                                    Product
+                                </th>
+
+                                <th class="text-end">
+                                    Quantity Sold
+                                </th>
+
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody>
+
+                        {% for product in best_products %}
+
+                            <tr>
+
+                                <td>
+
+                                    {{ product.name }}
+
+                                </td>
+
+                                <td class="text-end fw-bold">
+
+                                    {{ product.sold }}
+
+                                </td>
+
+                            </tr>
+
+                        {% else %}
+
+                            <tr>
+
+                                <td colspan="2"
+                                    class="text-center text-muted">
+
+                                    No sales data.
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+    </div>
+
+
+
+    <!-- =====================================================
+         REPORT FOOTER
+    ====================================================== -->
+
+    <div class="report-footer">
+
+        <p>
+            This report was generated by the Pick'n Bite Cafe POS System.
+        </p>
+
+        <p>
+            Report Period:
+            <strong>
+                {{ start_date.strftime("%B %d, %Y") }}
+                -
+                {{ end_date.strftime("%B %d, %Y") }}
+            </strong>
+        </p>
+
+    </div>
+
+
+</div>
+
+
+{% endblock %}

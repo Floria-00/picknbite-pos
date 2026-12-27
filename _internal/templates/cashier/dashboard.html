@@ -1,0 +1,674 @@
+{% extends "layouts/base_cashier.html" %}
+
+{% block title %}
+Cashier POS
+{% endblock %}
+
+{% block content %}
+
+<!-- ====================================== -->
+<!-- TOAST NOTIFICATIONS TRUNK -->
+<!-- ====================================== -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1055;">
+    <div id="posToast" class="toast align-items-center border-0 shadow text-white" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="d-flex">
+            <div class="toast-body d-flex align-items-center gap-2">
+                <span id="toastIcon"></span>
+                <span id="toastMessage"></span>
+            </div>
+            <button type="button" class="btn-close me-2 m-auto text-white" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+    </div>
+</div>
+
+<div class="container-fluid py-4">
+
+    <div class="row">
+
+        <!-- ====================================== -->
+        <!-- PRODUCTS (LEFT SIDE) -->
+        <!-- ====================================== -->
+        <div class="col-lg-8 mb-4">
+
+            <div class="card shadow border-0">
+
+                <div class="card-header bg-success text-white">
+
+                    <div class="row g-2 align-items-center">
+
+                        <div class="col-md-4">
+                            <h5 class="mb-0">
+                                <i class="fa-solid fa-burger"></i>
+                                Menu
+                            </h5>
+                        </div>
+
+                        <div class="col-md-4">
+                            <input
+                                type="text"
+                                id="searchProduct"
+                                class="form-control"
+                                placeholder="Search by name, code, category...">
+                        </div>
+
+                        <div class="col-md-4">
+                            <select
+                                id="categoryFilter"
+                                class="form-select">
+
+                                <option value="">
+                                    All Categories
+                                </option>
+
+                                {% for cat in categories %}
+                                <option value="{{ cat.name }}">
+                                    {{ cat.name }}
+                                </option>
+                                {% endfor %}
+
+                            </select>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="card-body" style="height: calc(100vh - 180px); overflow-y: auto;">
+
+                    <div class="row" id="productContainer">
+
+                        {% if products %}
+
+                        {% for product in products %}
+                        <div class="col-xl-4 col-md-6 mb-4 product-card" 
+                             data-category="{{ product.category.name|lower }}"
+                             data-name="{{ product.name|lower }}"
+                             data-barcode="{{ (product.barcode or '')|lower }}"
+                             data-description="{{ (product.description or '')|lower }}">
+
+                            <div class="card h-100 shadow-sm border-0">
+
+                                {% if product.image %}
+                                <img
+                                    src="{{ url_for('static', filename='uploads/' + product.image) }}"
+                                    class="card-img-top"
+                                    style="height:180px; object-fit:cover;"
+                                    alt="{{ product.name }}">
+                                {% else %}
+                                <img
+                                    src="https://placehold.co/400x250?text=No+Image"
+                                    class="card-img-top"
+                                    style="height:180px; object-fit:cover;"
+                                    alt="No Image Available">
+                                {% endif %}
+
+                                <div class="card-body d-flex flex-column">
+
+                                    <h5 class="fw-bold mb-1 text-truncate" title="{{ product.name }}">
+                                        {{ product.name }}
+                                    </h5>
+
+                                    <div>
+                                        <small class="badge bg-success mb-2">
+                                            {{ product.category.name }}
+                                        </small>
+                                    </div>
+
+                                    <small class="text-muted d-block mb-1">
+                                        Barcode: {{ product.barcode or "N/A" }}
+                                    </small>
+
+                                    <p class="small text-muted flex-grow-1">
+                                        {{ product.description or "No description available." }}
+                                    </p>
+
+                                    <h4 class="text-success fw-bold mb-2">
+                                        {{ product.price|currency }}
+                                    </h4>
+
+                                    {% if product.stock <= 5 %}
+                                    <p class="text-danger fw-bold small mb-2">
+                                        Stock: {{ product.stock }} (Low)
+                                    </p>
+                                    {% else %}
+                                    <p class="text-success fw-bold small mb-2">
+                                        Stock: {{ product.stock }}
+                                    </p>
+                                    {% endif %}
+
+                                    {% if product.stock > 0 and product.is_available %}
+                                    <button
+                                        class="btn btn-success w-100 add-cart mt-auto"
+                                        data-id="{{ product.id }}">
+                                        <i class="fa-solid fa-cart-plus"></i>
+                                        Add to Cart
+                                    </button>
+                                    {% else %}
+                                    <button
+                                        class="btn btn-secondary w-100 mt-auto"
+                                        disabled>
+                                        Out of Stock
+                                    </button>
+                                    {% endif %}
+
+                                </div>
+
+                            </div>
+
+                        </div>
+                        {% endfor %}
+
+                        {% else %}
+                        <div class="col-12">
+                            <div class="alert alert-warning text-center m-3">
+                                <i class="fa-solid fa-circle-info"></i>
+                                No available products found.
+                            </div>
+                        </div>
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- ====================================== -->
+        <!-- CART / CURRENT ORDER (RIGHT SIDE) -->
+        <!-- ====================================== -->
+        <div class="col-lg-4">
+
+            <div class="card shadow border-0 sticky-top" style="top: 90px;">
+
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fa-solid fa-cart-shopping"></i>
+                        Current Order
+                    </h5>
+                </div>
+
+                <div class="card-body">
+
+                    <!-- Cart Items Window -->
+                    <div id="cartItems" style="max-height: 300px; overflow-y: auto;">
+                        <div class="text-center text-muted py-5" id="emptyCart">
+                            <i class="fa-solid fa-spinner fa-spin fa-3x mb-3 text-secondary"></i>
+                            <p>Loading active cart...</p>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <div class="d-flex justify-content-between mb-2">
+                        <strong>Items</strong>
+                        <span id="totalItems">0</span>
+                    </div>
+
+                    <div class="d-flex justify-content-between mb-2">
+                        <strong>Subtotal</strong>
+                        <span id="subtotal">₱0.00</span>
+                    </div>
+
+                    <hr>
+
+                    <div class="d-flex justify-content-between mb-3">
+                        <h5 class="fw-bold">Total</h5>
+                        <h5 class="text-success fw-bold" id="total">₱0.00</h5>
+                    </div>
+
+                    <!-- Payment processing -->
+                    <div class="mb-3">
+                        <label class="fw-bold form-label" for="payment">Payment</label>
+                        <input
+                            type="number"
+                            id="payment"
+                            class="form-control"
+                            placeholder="Enter Payment"
+                            min="0"
+                            step="0.01"
+                            autocomplete="off">
+                        <div class="invalid-feedback">
+                            Payment must be equal to or greater than the total amount.
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between mb-3">
+                        <strong>Change</strong>
+                        <strong id="change" class="text-dark">₱0.00</strong>
+                    </div>
+
+                    <button
+                        id="checkoutBtn"
+                        class="btn btn-secondary w-100 py-2 fw-bold"
+                        disabled>
+                        Complete Order</button>
+
+                    <button
+                        id="clearCart"
+                        class="btn btn-outline-danger w-100 mt-2 btn-sm">
+                        <i class="fa-solid fa-trash"></i>
+                        Clear Cart
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block js %}
+<script>
+
+    // ==========================================
+    // SELECTION & ELEMENT CACHING
+    // ==========================================
+    const searchInput = document.getElementById("searchProduct");
+    const categoryFilter = document.getElementById("categoryFilter");
+    const productCards = document.querySelectorAll(".product-card");
+
+    const cartItems = document.getElementById("cartItems");
+    const subtotal = document.getElementById("subtotal");
+    const total = document.getElementById("total");
+    const totalItems = document.getElementById("totalItems");
+    const payment = document.getElementById("payment");
+    const change = document.getElementById("change");
+    const completeBtn = document.getElementById("checkoutBtn");
+
+    // Native Bootstrap Toast Instance
+    const toastEl = document.getElementById('posToast');
+    const bsToast = new bootstrap.Toast(toastEl, { delay: 3000 });
+
+
+    // ==========================================
+    // GLOBAL APPLICATION STATE MUTATIONS
+    // ==========================================
+    let currentTotal = 0;
+    let checkingOut = false;
+
+
+    // ==========================================
+    // TOAST NOTIFICATION HANDLER (CLASS SAFE)
+    // ==========================================
+    function showToast(message, type = "success") {
+        const iconEl = document.getElementById("toastIcon");
+        const msgEl = document.getElementById("toastMessage");
+        
+        msgEl.textContent = message;
+        
+        toastEl.setAttribute("data-type", type);
+        
+        toastEl.classList.remove("bg-success", "bg-danger");
+        toastEl.classList.add(type === "success" ? "bg-success" : "bg-danger");
+        
+        iconEl.innerHTML = type === "success" 
+            ? `<i class="fa-solid fa-circle-check"></i>` 
+            : `<i class="fa-solid fa-circle-xmark"></i>`;
+            
+        bsToast.show();
+    }
+
+
+    // ==========================================
+    // SEARCH & CATEGORY FILTERING
+    // ==========================================
+    function filterProducts(){
+        const keyword = searchInput.value.toLowerCase();
+        const category = categoryFilter.value.toLowerCase();
+
+        productCards.forEach(function(card){
+            const productName = card.dataset.name || "";
+            const productBarcode = card.dataset.barcode || "";
+            const productDescription = card.dataset.description || "";
+            const productCategory = card.dataset.category || "";
+
+            const searchable = productName + " " + productBarcode + " " + productDescription + " " + productCategory;
+            
+            const showSearch = searchable.includes(keyword);
+            const showCategory = category === "" || productCategory === category;
+
+            card.style.display = (showSearch && showCategory) ? "" : "none";
+        });
+    }
+
+    searchInput.addEventListener("input", filterProducts);
+    categoryFilter.addEventListener("change", filterProducts);
+
+
+    // ==========================================
+    // FORMAT MONEY (NATIVE EN-PH LOCALE)
+    // ==========================================
+    function money(value){
+        return Number(value).toLocaleString("en-PH", {
+            style: "currency",
+            currency: "PHP"
+        });
+    }
+
+
+    // ==========================================
+    // SAFE FETCH RESPONSE HANDLER
+    // ==========================================
+    async function handleResponse(response) {
+        const isJson = response.headers.get('content-type')?.includes('application/json');
+        const data = isJson ? await response.json() : null;
+
+        if (!response.ok) {
+            const errorMsg = (data && data.message) ? data.message : `Server error: ${response.status}`;
+            throw new Error(errorMsg);
+        }
+        return data;
+    }
+
+
+    // ==========================================
+    // RENDER CART
+    // ==========================================
+    function renderCart(data){
+        if (!data || !Array.isArray(data.cart)) {
+            showToast("Invalid cart structure returned from server.", "danger");
+            return;
+        }
+
+        currentTotal = parseFloat(data.total) || 0;
+
+        subtotal.textContent = money(data.subtotal);
+        total.textContent = money(currentTotal);
+        totalItems.textContent = data.total_items;
+
+        if(data.cart.length === 0){
+            cartItems.innerHTML = `
+            <div class="text-center text-muted py-5">
+                <i class="fa-solid fa-cart-shopping fa-3x mb-3"></i>
+                <p>No items in cart.</p>
+            </div>`;
+
+            payment.value = "";
+            payment.classList.remove("is-valid","is-invalid");
+
+            change.textContent = money(0);
+
+            completeBtn.disabled = true;
+            completeBtn.className = "btn btn-secondary w-100 py-2 fw-bold";
+
+            return;
+        }
+
+        let html = "";
+        data.cart.forEach(item=>{
+            html += `
+            <div class="border rounded p-2 mb-2 bg-light">
+                <div class="d-flex justify-content-between align-items-start">
+                    <strong class="text-truncate" style="max-width: 80%;" title="${item.name}">${item.name}</strong>
+                    <button class="btn btn-sm text-danger p-0 remove-item" data-id="${item.id}">
+                        <i class="fa-solid fa-trash-can"></i>
+                    </button>
+                </div>
+                <small class="text-muted d-block">${money(item.price)}</small>
+                <div class="d-flex justify-content-between align-items-center mt-2">
+                    <div class="btn-group btn-group-sm">
+                        <button class="btn btn-outline-secondary decrease" data-id="${item.id}">-</button>
+                        <span class="btn btn-light disabled px-3 text-dark fw-bold">${item.quantity}</span>
+                        <button class="btn btn-outline-success increase" data-id="${item.id}">+</button>
+                    </div>
+                    <strong class="text-dark">${money(item.price * item.quantity)}</strong>
+                </div>
+            </div>`;
+        });
+
+        cartItems.innerHTML = html;
+        calculateChange();
+    }
+
+
+    // ==========================================
+    // LOAD EXISTING CART
+    // ==========================================
+    async function loadCart() {
+        try {
+            const response = await fetch("/cashier/cart");
+
+            const text = await response.text();
+            const data = JSON.parse(text);
+
+            if (data.success) {
+                renderCart(data);
+            } else {
+                showToast(data.message, "danger");
+            }
+
+        } catch(err) {
+            console.error(err);
+            cartItems.innerHTML = `
+                <div class="text-center text-danger py-5">
+                    <i class="fa-solid fa-circle-xmark fa-3x mb-3"></i>
+                    <p>Unable to load cart.</p>
+                </div>
+            `;
+        }
+    }
+
+
+    // ==========================================
+    // ADD TO CART (DELEGATED MENU LISTENER)
+    // ==========================================
+    document.getElementById("productContainer").addEventListener("click", function(e) {
+        const targetBtn = e.target.closest(".add-cart");
+        if (!targetBtn || targetBtn.disabled) return;
+
+        targetBtn.disabled = true;
+
+        fetch("/cashier/cart/add", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ product_id: targetBtn.dataset.id })
+        })
+        .then(handleResponse)
+        .then(data => {
+            if (data && data.success) {
+                renderCart(data);
+                showToast("Added item to cart!", "success");
+            } else {
+                showToast(data ? data.message : "Failed to append item.", "danger");
+            }
+        })
+        .catch(err => {
+            console.error(err);
+            showToast(err.message, "danger");
+        })
+        .finally(() => {
+            targetBtn.disabled = false;
+        });
+    });
+
+
+    // ==========================================
+    // DELEGATED INTERACTIVE CART ACTION ROUTER
+    // ==========================================
+    cartItems.addEventListener("click", function(e) {
+        const btn = e.target.closest(".increase, .decrease, .remove-item");
+        if (!btn || btn.disabled) return;
+
+        let url = "";
+        let feedbackSuccessMessage = "Cart updated.";
+        
+        if (btn.classList.contains("increase")) {
+            url = "/cashier/cart/increase/" + btn.dataset.id;
+        } else if (btn.classList.contains("decrease")) {
+            url = "/cashier/cart/decrease/" + btn.dataset.id;
+        } else if (btn.classList.contains("remove-item")) {
+            url = "/cashier/cart/remove/" + btn.dataset.id;
+            feedbackSuccessMessage = "Item removed.";
+        }
+
+        btn.disabled = true;
+
+        fetch(url, { method: "POST" })
+            .then(handleResponse)
+            .then(data => {
+                renderCart(data);
+                showToast(feedbackSuccessMessage, "success");
+            })
+            .catch(err => {
+                showToast(err.message, "danger");
+                btn.disabled = false;
+            });
+    });
+
+
+    // ==========================================
+    // CLEAR CART
+    // ==========================================
+    document.getElementById("clearCart").onclick = function(){
+        if(currentTotal === 0) return;
+        
+        if(confirm("Are you sure you want to clear the current order?")) {
+            fetch("/cashier/cart/clear", { method: "POST" })
+            .then(handleResponse)
+            .then(data => {
+                renderCart(data);
+                showToast("Cart cleared.", "success");
+            })
+            .catch(err => showToast(err.message, "danger"));
+        }
+    };
+
+
+    // ==========================================
+    // CHANGE CALCULATION & WORKER GUARD LATCH
+    // ==========================================
+    function calculateChange() {
+
+        const payText = payment.value.trim();
+        const pay = parseFloat(payText) || 0;
+        const result = pay - currentTotal;
+
+        if (currentTotal <= 0) {
+
+            payment.classList.remove("is-valid", "is-invalid");
+
+            completeBtn.disabled = true;
+
+            completeBtn.className = "btn btn-secondary w-100 py-2 fw-bold";
+
+            change.textContent = money(0);
+
+            return;
+        }
+
+        // No payment entered yet
+        if (payText === "") {
+
+            payment.classList.remove("is-valid", "is-invalid");
+
+            change.textContent = money(0);
+
+            completeBtn.disabled = true;
+
+            completeBtn.className = "btn btn-secondary w-100 py-2 fw-bold";
+
+            return;
+        }
+
+        // Valid payment
+        if (pay >= currentTotal) {
+
+            payment.classList.remove("is-invalid");
+            payment.classList.add("is-valid");
+
+            change.textContent = money(result);
+
+            completeBtn.disabled = checkingOut;
+            // Keep it gray, only enable it
+            completeBtn.className = "btn btn-secondary w-100 py-2 fw-bold";
+
+        }
+        // Payment entered but insufficient
+        else {
+
+            payment.classList.remove("is-valid");
+            payment.classList.add("is-invalid");
+
+            change.textContent = money(0);
+
+            completeBtn.disabled = true;
+
+            completeBtn.className = "btn btn-secondary w-100 py-2 fw-bold";
+
+        }
+    }
+    
+    payment.addEventListener("input", calculateChange);
+
+
+    // ==========================================
+    // COMPLETE ORDER & DELAYED REDIRECT LATCHES
+    // ==========================================
+    completeBtn.addEventListener("click", function () {
+        if (completeBtn.disabled || checkingOut) return;
+
+        const paymentAmount = parseFloat(payment.value);
+
+        if (isNaN(paymentAmount) || paymentAmount < currentTotal) {
+            showToast("Please enter an amount equal to or greater than the order total.", "danger");
+            return;
+        }
+
+        checkingOut = true;
+        completeBtn.disabled = true;
+        completeBtn.className = "btn btn-success w-100 py-2 fw-bold";
+
+        completeBtn.innerHTML = `
+            <i class="fa-solid fa-spinner fa-spin"></i>
+            Processing...
+        `;
+
+        fetch("/cashier/checkout", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                payment: paymentAmount
+            })
+        })
+        .then(handleResponse)
+        .then(data => {
+            if (data && data.success) {
+                showToast("Order completed!", "success");
+                setTimeout(() => {
+                    window.location.href = "/cashier/receipt/" + data.order_id;
+                }, 900);
+            } else {
+                showToast(data ? data.message : "Checkout transaction failed.", "danger");
+                checkingOut = false;
+                resetCheckoutButton();
+            }
+        })
+        .catch(error => {
+            console.error(error);
+            showToast(error.message || "An error occurred while processing the order.", "danger");
+            checkingOut = false;
+            resetCheckoutButton();
+        });
+    });
+
+    function resetCheckoutButton() {
+
+        completeBtn.innerHTML = "Complete Order";
+
+        completeBtn.className = "btn btn-secondary w-100 py-2 fw-bold";
+
+        calculateChange();
+    }
+
+    // INITIAL LOAD
+    loadCart();
+
+</script>
+{% endblock %}

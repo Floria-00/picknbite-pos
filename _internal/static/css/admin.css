@@ -1,0 +1,567 @@
+/* ======================================
+   GLOBAL
+====================================== */
+
+body {
+    background: #f5f7fb;
+    font-family: 'Segoe UI', sans-serif;
+    overflow-x: hidden;
+}
+
+
+/* ======================================
+   SIDEBAR
+====================================== */
+
+.sidebar {
+    width: 230px;
+    min-height: 100vh;
+    position: fixed;
+    left: 0;
+    top: 0;
+    background: #212529;
+    z-index: 1000;
+}
+
+.sidebar h4 {
+    font-size: 22px;
+}
+
+.sidebar .nav-link {
+    color: white;
+    padding: 14px 25px;
+    font-size: 15px;
+    transition: .3s;
+}
+
+.sidebar .nav-link i {
+    width: 25px;
+}
+
+.sidebar .nav-link:hover {
+    background: #ffc107;
+    color: #212529 !important;
+}
+
+.sidebar .nav-link.active {
+    background: #ffc107;
+    color: #212529 !important;
+}
+
+
+/* ======================================
+   MAIN CONTENT
+====================================== */
+
+.flex-grow-1 {
+    margin-left: 230px;
+    width: calc(100% - 230px);
+}
+
+
+/* ======================================
+   HEADER
+====================================== */
+
+.bg-white.shadow-sm {
+    height: 70px;
+    display: flex;
+    align-items: center;
+    padding-left: 30px !important;
+}
+
+
+/* ======================================
+   DASHBOARD CONTENT
+====================================== */
+
+.dashboard-container {
+    padding: 30px;
+}
+
+
+/* ======================================
+   STAT CARDS
+====================================== */
+
+.stat-card {
+    border-radius: 15px;
+    padding: 25px;
+    color: white;
+    height: 120px;
+    box-shadow: 0 5px 15px rgba(0,0,0,.15);
+}
+
+.stat-card h6 {
+    font-size: 15px;
+}
+
+.stat-card h2 {
+    font-size: 32px;
+    font-weight: bold;
+}
+
+.stat-icon {
+    font-size: 45px;
+    opacity: .8;
+}
+
+
+/* ======================================
+   QUICK ACTIONS
+====================================== */
+
+.quick-card {
+    border-radius: 15px;
+    padding: 20px;
+    text-align: center;
+    color: white;
+    transition: .3s;
+}
+
+.quick-card:hover {
+    transform: translateY(-5px);
+}
+
+
+/* ======================================
+   TABLE CARDS
+====================================== */
+
+.dashboard-box {
+    background: white;
+    border-radius: 15px;
+    padding: 20px;
+    box-shadow: 0 5px 15px rgba(0,0,0,.1);
+}
+
+.dashboard-box h5 {
+    font-weight: 600;
+}
+
+
+/* ======================================
+   TABLE
+====================================== */
+
+.table {
+    margin-bottom: 0;
+}
+
+.table th {
+    background: #f8f9fa;
+}
+
+
+/* ======================================
+   BUTTON
+====================================== */
+
+.btn-warning {
+    border-radius: 10px;
+    padding: 10px 18px;
+    font-weight: 600;
+}
+
+
+/* ======================================
+   PRODUCTS TABLE HEADER
+====================================== */
+
+.table thead th {
+    background-color: #f8f9fa !important;
+    color: #000 !important;
+    font-weight: 600;
+}
+
+
+/* ======================================
+   PRODUCT STATISTICS CARDS
+====================================== */
+
+.stats-card {
+    background: #fff;
+    border: 1px solid #198754 !important; /* Matches Best Seller card thickness */
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.06);
+    transition: all .25s ease;
+}
+
+.stats-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 20px rgba(25,135,84,.18);
+    border-color: #157347 !important;
+}
+
+.stats-card .card-body {
+    padding: 22px;
+}
+
+.stats-card h6 {
+    font-size: 15px;
+    font-weight: 600;
+    color: #6c757d;
+}
+
+.stats-card h3 {
+    font-size: 38px;
+    font-weight: 700;
+    margin-top: 10px;
+}
+
+.filter-card {
+    transition: .25s;
+    cursor: pointer;
+}
+
+.filter-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 .5rem 1rem rgba(0,0,0,.15);
+}
+
+.filter-card.border-primary {
+    border: 2px solid #0d6efd !important;
+}
+
+.green-card {
+    border: 1px solid #198754 !important;
+    border-radius: 12px;
+}
+
+
+/* =========================================================
+   SALES REPORTS
+========================================================= */
+
+.reports-page {
+    width: 100%;
+}
+
+
+/* =========================================================
+   QUICK REPORT BUTTONS
+========================================================= */
+
+.quick-report-buttons {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.quick-report-buttons .btn {
+    min-width: 120px;
+    font-weight: 600;
+}
+
+
+/* =========================================================
+   REPORT PERIOD BANNER
+========================================================= */
+
+.report-period-banner {
+    background: #ffffff;
+    border-left: 5px solid #ffc107;
+    border-radius: 10px;
+    padding: 18px 22px;
+    margin-bottom: 25px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, .07);
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.report-period-banner small {
+    color: #6c757d;
+    font-weight: 600;
+    letter-spacing: .5px;
+}
+
+.report-type-badge {
+    background: #212529;
+    color: white;
+    padding: 7px 13px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+
+/* =========================================================
+   REPORT TABLE
+========================================================= */
+
+.report-table {
+    margin-bottom: 0;
+}
+
+.report-table th {
+    white-space: nowrap;
+}
+
+.report-table td {
+    vertical-align: middle;
+}
+
+
+/* =========================================================
+   PRINT REPORT HEADER
+========================================================= */
+
+.print-report-header {
+    display: none;
+}
+
+
+/* =========================================================
+   REPORT FOOTER
+========================================================= */
+
+.report-footer {
+    display: none;
+}
+
+
+/* =========================================================
+   PRINT SETTINGS
+========================================================= */
+
+@media print {
+
+    @page {
+        size: A4;
+        margin: 12mm;
+    }
+
+
+    /* -----------------------------------------------
+       BASIC PAGE
+    ------------------------------------------------ */
+
+    body {
+        background: white !important;
+        color: black !important;
+        font-family: Arial, sans-serif !important;
+        font-size: 11px;
+    }
+
+
+    /* -----------------------------------------------
+       HIDE ADMIN UI
+    ------------------------------------------------ */
+
+    .no-print,
+    .sidebar,
+    .navbar,
+    nav,
+    .bg-white.shadow-sm {
+        display: none !important;
+    }
+
+
+    /* -----------------------------------------------
+       REMOVE SIDEBAR SPACE
+    ------------------------------------------------ */
+
+    .flex-grow-1 {
+        margin-left: 0 !important;
+        width: 100% !important;
+    }
+
+
+    .dashboard-container {
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+
+    /* -----------------------------------------------
+       SHOW PRINT HEADER
+    ------------------------------------------------ */
+
+    .print-report-header {
+        display: block !important;
+        text-align: center;
+        margin-bottom: 20px;
+        border-bottom: 2px solid #000;
+        padding-bottom: 12px;
+    }
+
+
+    .print-report-header h1 {
+        font-size: 22px;
+        font-weight: 800;
+        margin: 0;
+    }
+
+
+    .print-report-header h2 {
+        font-size: 16px;
+        font-weight: 700;
+        margin: 5px 0 8px;
+    }
+
+
+    .print-report-header p {
+        margin: 2px 0;
+        font-size: 11px;
+    }
+
+
+    /* -----------------------------------------------
+       REPORT PERIOD
+    ------------------------------------------------ */
+
+    .report-period-banner {
+        background: white !important;
+        color: black !important;
+        border: 1px solid #000 !important;
+        border-left: 5px solid #000 !important;
+        box-shadow: none !important;
+        margin-bottom: 15px;
+        padding: 10px 15px;
+    }
+
+
+    .report-type-badge {
+        background: white !important;
+        color: black !important;
+        border: 1px solid #000;
+    }
+
+
+    /* -----------------------------------------------
+       SUMMARY CARDS
+    ------------------------------------------------ */
+
+    .card {
+        box-shadow: none !important;
+        border: 1px solid #ccc !important;
+        break-inside: avoid;
+    }
+
+
+    .card.bg-primary,
+    .card.bg-success,
+    .card.bg-warning {
+        color: black !important;
+        background: white !important;
+        border: 1px solid #000 !important;
+    }
+
+
+    .card.bg-primary h2,
+    .card.bg-success h2,
+    .card.bg-warning h2 {
+        color: black !important;
+    }
+
+
+    /* -----------------------------------------------
+       TRANSACTION TABLE
+    ------------------------------------------------ */
+
+    .report-table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+        font-size: 10px;
+    }
+
+
+    .report-table th {
+        background: #eeeeee !important;
+        color: black !important;
+        border: 1px solid #999 !important;
+        padding: 7px !important;
+    }
+
+
+    .report-table td {
+        border: 1px solid #ccc !important;
+        padding: 6px !important;
+    }
+
+
+    .report-table .badge {
+        background: white !important;
+        color: black !important;
+        border: none !important;
+        padding: 0 !important;
+        font-weight: bold;
+    }
+
+
+    /* -----------------------------------------------
+       PREVENT TABLE ROW BREAKING
+    ------------------------------------------------ */
+
+    .report-table tr {
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+    }
+
+
+    /* -----------------------------------------------
+       PRINT TOTAL
+    ------------------------------------------------ */
+
+    .report-table tfoot td {
+        background: #eeeeee !important;
+        font-weight: 700 !important;
+        border: 1px solid #000 !important;
+    }
+
+
+    /* -----------------------------------------------
+       LOWER REPORT TABLES
+    ------------------------------------------------ */
+
+    .row {
+        --bs-gutter-x: 15px;
+    }
+
+
+    .payment-summary,
+    .best-products {
+        break-inside: avoid;
+    }
+
+
+    /* -----------------------------------------------
+       REPORT FOOTER
+    ------------------------------------------------ */
+
+    .report-footer {
+        display: block !important;
+        text-align: center;
+        margin-top: 25px;
+        padding-top: 10px;
+        border-top: 1px solid #000;
+        font-size: 9px;
+    }
+
+
+    .report-footer p {
+        margin: 2px 0;
+    }
+
+
+    /* -----------------------------------------------
+       REMOVE BOOTSTRAP COLORS
+    ------------------------------------------------ */
+
+    .text-warning {
+        color: black !important;
+    }
+
+
+    .text-success {
+        color: black !important;
+    }
+
+
+    .text-primary {
+        color: black !important;
+    }
+
+}

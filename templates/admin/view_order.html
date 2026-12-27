@@ -1,0 +1,99 @@
+{% extends "layouts/base_admin.html" %}
+
+{% block title %}
+View Order
+{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <div class="card shadow">
+
+        <div class="card-header bg-warning">
+            <h4 class="mb-0">
+                Order #{{ order.id }}
+            </h4>
+        </div>
+
+        <div class="card-body">
+
+            <div class="row mb-3">
+
+                <div class="col-md-6">
+                    <strong>Cashier:</strong><br>
+                    {{ order.cashier.fullname if order.cashier else "N/A" }}
+                </div>
+
+                <div class="col-md-6">
+                    <strong>Date:</strong><br>
+                    {{ order.created_at.strftime("%Y-%m-%d %H:%M") }}
+                </div>
+
+            </div>
+
+            <table class="table table-bordered">
+
+                <thead class="table-dark">
+
+                    <tr>
+                        <th>Product</th>
+                        <th width="120">Qty</th>
+                        <th width="150">Price</th>
+                        <th width="150">Subtotal</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                {% for item in order.order_items %}
+
+                    <tr>
+
+                        <td>{{ item.product.name }}</td>
+
+                        <td>{{ item.quantity }}</td>
+
+                        <td>₱{{ "%.2f"|format(item.price) }}</td>
+
+                        <td>
+                            ₱{{ "%.2f"|format(item.quantity * item.price) }}
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+                </tbody>
+
+            </table>
+
+            <div class="text-end mt-4">
+
+                <h5>Subtotal : ₱{{ "%.2f"|format(order.subtotal) }}</h5>
+
+                <h5>Payment : ₱{{ "%.2f"|format(order.payment) }}</h5>
+
+                <h5>Change : ₱{{ "%.2f"|format(order.change) }}</h5>
+
+                <h4 class="fw-bold text-success mt-2">
+                    Total : ₱{{ "%.2f"|format(order.total) }}
+                </h4>
+
+            </div>
+
+            <a href="{{ url_for('admin.orders') }}"
+               class="btn btn-secondary mt-3">
+
+                Back
+
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

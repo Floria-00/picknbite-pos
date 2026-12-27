@@ -1,0 +1,118 @@
+{% extends "layouts/base_auth.html" %}
+
+{% block title %}
+Verify OTP
+{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <div class="row justify-content-center">
+
+        <div class="col-md-6">
+
+            <div class="card shadow border-0">
+
+                <div class="card-header bg-success text-white">
+
+                    <h3 class="mb-0">
+                        <i class="fa-solid fa-shield-halved"></i>
+                        Verify OTP
+                    </h3>
+
+                </div>
+
+                <div class="card-body">
+
+                    <p class="text-muted">
+                        Enter the 6-digit One-Time Password (OTP) sent to your registered email.
+                    </p>
+
+                    <form method="POST">
+
+                        <!-- OTP -->
+
+                        <div class="mb-3">
+
+                            <label class="form-label">
+                                Enter OTP
+                            </label>
+
+                            <input
+                                type="text"
+                                name="otp"
+                                class="form-control text-center fs-4"
+                                maxlength="6"
+                                minlength="6"
+                                pattern="[0-9]{6}"
+                                placeholder="000000"
+                                autocomplete="off"
+                                required>
+
+                            <div class="form-text">
+                                The OTP expires in 5 minutes.
+                            </div>
+
+                        </div>
+
+                        <hr>
+
+                        <div class="d-grid">
+
+                            <button
+                                type="submit"
+                                class="btn btn-success">
+
+                                <i class="fa-solid fa-check"></i>
+
+                                Verify OTP
+
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                    <div class="text-center mt-4">
+
+                        <form method="POST"
+                              action="{{ url_for('auth.resend_otp') }}">
+
+                            <button
+                                type="submit"
+                                class="btn btn-link text-decoration-none">
+
+                                <i class="fa-solid fa-rotate-right"></i>
+                                Resend OTP
+
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                    <div class="text-center">
+
+                        <a
+                            href="{{ url_for('auth.forgot_password') }}"
+                            class="text-decoration-none">
+
+                            <i class="fa-solid fa-arrow-left"></i>
+                            Back
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
