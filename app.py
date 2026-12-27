@@ -146,6 +146,16 @@ with app.app_context():
             except IntegrityError:
                 db.session.rollback()
 
+    # Seed default menu if database has no products
+    if Product.query.count() == 0:
+        try:
+            from seed import seed_complete_menu
+            seed_complete_menu()
+            print("[setup] Default menu seeded")
+        except Exception as e:
+            db.session.rollback()
+            print(f"[setup] Menu seed skipped: {e}")
+
 # ==========================================
 # Run Server
 # ==========================================

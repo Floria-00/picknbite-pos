@@ -13,7 +13,6 @@ def find_image(upload_dir, filename):
     return "no-image.png"
 
 def seed_complete_menu():
-    from app import app
     print("=" * 60)
     print(" Pick'n Bite Cafe POS - Hard Product Seeder ")
     print("=" * 60)
@@ -104,7 +103,8 @@ def seed_complete_menu():
             {"name": "Blue Lemonade Soda (Large)", "price": 55.00, "image": "Blue Lemonade Soda (Large).png", "category": "Soda Drinks"},
         ]
 
-        upload_dir = os.path.join(app.static_folder, "uploads")
+        from flask import current_app
+        upload_dir = os.path.join(current_app.static_folder, "uploads")
         found, missing = 0, 0
         category_cache = {}
 
