@@ -4,11 +4,14 @@ from extensions import db
 from models.product import Product
 from models.category import Category
 
+def _norm_name(s):
+    return " ".join(s.strip().lower().split())
+
 def find_image(upload_dir, filename):
-    filename = filename.strip().lower()
+    target = _norm_name(filename)
     for root, _, files in os.walk(upload_dir):
         for file in files:
-            if file.strip().lower() == filename:
+            if _norm_name(file) == target:
                 return os.path.relpath(os.path.join(root, file), upload_dir).replace("\\", "/")
     return "no-image.png"
 

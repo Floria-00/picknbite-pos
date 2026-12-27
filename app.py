@@ -155,6 +155,28 @@ with app.app_context():
         except Exception as e:
             db.session.rollback()
             print(f"[setup] Menu seed skipped: {e}")
+    # Repair missing product images (e.g. filename whitespace mismatches)
+    try:
+        from seed import find_image
+        upload_dir = os.path.join(app.static_folder, "uploads")
+        fixed = 0
+        for p in Product.query.all():
+            img = (p.image or "").strip()
+            if (not img) or img == "no-image.png" or (not os.path.exists(os.path.join(upload_dir, img))):
+                matched = None
+                for ext in (".png", ".jpg", ".jpeg", ".webp"):
+                    matched = find_image(upload_dir, p.name + ext)
+                    if matched != "no-image.png":
+                        break
+                if matched and matched != "no-image.png":
+                    p.image = matched
+                    fixed += 1
+        if fixed:
+            db.session.commit()
+            print(f"[setup] Repaired {fixed} product image(s)")
+    except Exception as e:
+        db.session.rollback()
+        print(f"[setup] Image repair skipped: {e}")
 
 # ==========================================
 # Run Server
